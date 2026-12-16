@@ -13,6 +13,10 @@ Status: early release, actively maintained. Tested on SQL Server 2019, 2022 and 
 every change; what it promises, what it does not solve and how it was tested (["Building and testing"](docs/building-and-testing.md)) are written
 below.
 
+Latest release: [v0.1.2](https://github.com/oguzhanpisgin/mssql-readonly-mcp/releases/tag/v0.1.2) (2026-12-16) updates
+Microsoft.Data.SqlClient, the library that talks to SQL Server, to 7.1.2, its security servicing release. The gate, the
+login check, the tools and the audit format are unchanged.
+
 Install: Claude Desktop opens the release bundle (`.mcpb`) in one step ([Claude Desktop](#claude-desktop)); Claude Code and
 other MCP clients use the release archive ([Connect your client](#3-connect-your-client)); Claude Code can also
 start it through this repository's plugin ([Claude Code plugin](#claude-code-plugin)). Listed in the
@@ -91,7 +95,7 @@ for Windows and PowerShell 7; Linux and macOS forms, building from source and wh
 
 ### 1. Prerequisites
 
-- A SQL Server the machine can reach. The integration tests passed on 2026-11-13 on three Linux container images:
+- A SQL Server the machine can reach. The integration tests passed on 2026-12-16 on three Linux container images:
   `mcr.microsoft.com/mssql/server:2019-CU32-GDR13-ubuntu-20.04`, `2022-CU27-ubuntu-22.04` and
   `2025-CU9-GDR1-ubuntu-22.04`. Other versions and Windows installations were not tested. One of those tests is not
   stable; the failures whose message was captured after v0.1.0 had a cause other than U-1R (both in
@@ -110,7 +114,7 @@ because every client starts the executable in it: a folder created at the drive 
 lets every signed-in user replace its files, a folder in your profile does not.
 
 ```powershell
-$v = '0.1.1'; $name = "mssql-readonly-mcp-$v-win-x64"
+$v = '0.1.2'; $name = "mssql-readonly-mcp-$v-win-x64"
 $base = "https://github.com/oguzhanpisgin/mssql-readonly-mcp/releases/download/v$v"
 Invoke-WebRequest "$base/$name.zip" -OutFile "$name.zip"; Invoke-WebRequest "$base/SHA256SUMS" -OutFile SHA256SUMS
 if ((Get-FileHash "$name.zip").Hash -ne (Select-String -SimpleMatch "$name.zip" SHA256SUMS).Line.Split(' ')[0]) { throw 'SHA-256 does not match SHA256SUMS' }

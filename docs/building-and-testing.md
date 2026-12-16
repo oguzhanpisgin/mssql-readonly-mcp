@@ -19,7 +19,8 @@ dotnet test tests/MssqlReadOnlyMcp.IntegrationTests -c Release
 - `MSSQL_TEST_IMAGE` selects the SQL Server container image, for example
   `mcr.microsoft.com/mssql/server:2019-CU32-GDR13-ubuntu-20.04`. Without it the tests use
   `mcr.microsoft.com/mssql/server:2022-CU27-ubuntu-22.04` (`SqlServerFixture.cs`).
-- Test counts in the last full local run, on the code with the U-1R fix (2026-11-13, on Windows, one run per image):
+- Test counts in the last full local run, with Microsoft.Data.SqlClient 7.1.2 (2026-12-16, on Windows, one run per
+  image), and the same on 2026-11-13 on the code with the U-1R fix:
   Gate 416, Audit 90, Integration 259 on each of the three images named under
   ["Prerequisites"](../README.md#1-prerequisites), all passed. CI on Ubuntu runs the same tests on every push to
   `main` (the CI badge in the README shows the last result); its last run recorded here, on 2026-11-13 on the code
