@@ -8,7 +8,7 @@ using Microsoft.Data.SqlClient;
 namespace MssqlReadOnlyMcp.Gate.Tests;
 
 /// <summary>
-/// Which connections <c>LeftOpenConnections</c> closes (security finding U-1), decided on SqlClient 7.1.1's own objects
+/// Which connections <c>LeftOpenConnections</c> closes (security finding U-1), decided on SqlClient 7.1.2's own objects
 /// in the states a break leaves, without SQL Server or a network: a TDS parser, its physical state object (native and
 /// managed networking) and its internal connection are created without their constructors and given the field values
 /// the diagnosis recorded. The parser is registered for the connection as <c>Track</c> does after an open. The
@@ -22,8 +22,8 @@ public sealed class LeftOpenConnectionsDecisionTests
 
     public static TheoryData<string> StateObjectTypes() => new()
     {
-        "Microsoft.Data.SqlClient.TdsParserStateObjectNative",
-        "Microsoft.Data.SqlClient.ManagedSni.TdsParserStateObjectManaged",
+        "Microsoft.Data.SqlClient.Parser.TdsParserStateObjectNative",
+        "Microsoft.Data.SqlClient.Parser.TdsParserStateObjectManaged",
     };
 
     [Theory]
@@ -144,9 +144,9 @@ public sealed class LeftOpenConnectionsDecisionTests
     [Fact]
     public void A_broken_parser_whose_state_object_is_of_an_unknown_type_is_not_returned()
     {
-        // No SqlClient 7.1.1 state object type is unknown to the fix (it resolves the handle field of every concrete
+        // No SqlClient 7.1.2 state object type is unknown to the fix (it resolves the handle field of every concrete
         // one), so a stand-in of another type is stored in the parser, past the field's declared type.
-        var left = Broken("Microsoft.Data.SqlClient.TdsParserStateObjectNative", unknownStateObject: true);
+        var left = Broken("Microsoft.Data.SqlClient.Parser.TdsParserStateObjectNative", unknownStateObject: true);
         Assert.IsType<UnknownStateObject>(left.StateObject);
 
         Assert.Null(LeftOpenConnections.FindLeftOpen(left.Connection));

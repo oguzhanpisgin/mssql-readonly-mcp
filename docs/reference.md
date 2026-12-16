@@ -174,7 +174,9 @@ never reaches SQL Server, the session stays until SQL Server finds the connectio
 kept one link frozen, or throttled to 5 KB/s, through
 50 calls in a row for about 2 minutes, kept 120 calls frozen until the last was answered, about 30 s on 2022 and 2019,
 and watched a session left after a release for at most 180 s. The fix reads internal members of the client library, so
-it depends on the version the release ships (Microsoft.Data.SqlClient 7.1.1). Gate tests
+it depends on the library's version, now Microsoft.Data.SqlClient 7.1.2 (v0.1.0 and v0.1.1 ship 7.1.1). Its internals
+were read again in its public source, and the repository's tests passed with it on 2026-12-16, on Windows, on the three
+images; the other measurements above were made with 7.1.1 and not repeated. Gate tests
 (`LeftOpenConnectionsGuardTests`), which run in CI and in the release workflow, assert that version and that every
 internal the fix needs is found, so a version change fails them; `LeftOpenConnectionsDecisionTests` check, without
 SQL Server, which connections the fix closes. The fix's integration tests ran on Windows, where the

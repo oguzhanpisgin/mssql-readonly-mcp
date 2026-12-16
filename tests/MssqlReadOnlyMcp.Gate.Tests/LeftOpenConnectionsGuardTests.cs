@@ -69,11 +69,11 @@ public sealed class LeftOpenConnectionsGuardTests
     public void The_network_handle_resolves_on_the_native_and_the_managed_state_object()
     {
         // Looked up by type when the class loads: both types exist in the Windows and the Unix build of SqlClient
-        // 7.1.1, whichever this test host loads.
+        // 7.1.2, whichever this test host loads.
         var names = LeftOpenConnections.StateObjectTypes.Select(t => t.FullName ?? t.Name).Order(StringComparer.Ordinal).ToList();
 
         Assert.Equal(
-            new[] { "Microsoft.Data.SqlClient.ManagedSni.TdsParserStateObjectManaged", "Microsoft.Data.SqlClient.TdsParserStateObjectNative" },
+            new[] { "Microsoft.Data.SqlClient.Parser.TdsParserStateObjectManaged", "Microsoft.Data.SqlClient.Parser.TdsParserStateObjectNative" },
             names);
     }
 }

@@ -105,7 +105,7 @@ Gate (`tests/MssqlReadOnlyMcp.Gate.Tests`, no database needed):
   version 18.0.140.0 or later (NuGet 180.140.0).
 - `TablesTests`, `LimitsTests` (file `TablesAndLimitsTests.cs`): the referenced-table list, deep nesting without a crash, the size ceiling, and that the
   gate never throws.
-- `LeftOpenConnectionsGuardTests`: the referenced client library is Microsoft.Data.SqlClient 7.1.1, the version
+- `LeftOpenConnectionsGuardTests`: the referenced client library is Microsoft.Data.SqlClient 7.1.2, the version
   whose internals the server's fix for U-1 reads (`docs/reference.md`, "Commands and exit codes"); every internal the
   fix needs is found, each named; the network handle resolves on both the native and the managed network type.
 - `LeftOpenConnectionsDecisionTests`: the fix's decision on client library objects built in the test (no SQL
@@ -362,8 +362,11 @@ Limits of this measurement:
   `Timeout` on a link throttled to 5 KB/s; one of these tests is not stable (next bullet). If the close never
   reaches SQL Server, the session stays until SQL Server
   finds the connection dead by itself (not measured) (`docs/reference.md`, "Commands and exit codes"). The fix reads
-  internal members of the client library, so it depends on the version the release ships (Microsoft.Data.SqlClient
-  7.1.1). Gate tests (`LeftOpenConnectionsGuardTests`), which run in CI and in the release workflow, assert that version
+  internal members of the client library, so it depends on the library's version, now Microsoft.Data.SqlClient
+  7.1.2 (v0.1.0 and v0.1.1 ship 7.1.1). Its internals were read again in its public source, and the repository's tests
+  passed with it on 2026-12-16, on Windows, on the three images; the other measurements in this bullet and the next were
+  made with 7.1.1 and not repeated. Gate tests (`LeftOpenConnectionsGuardTests`),
+  which run in CI and in the release workflow, assert that version
   and that every internal the fix needs is found, so a version change fails them. The fix's integration tests ran on
   Windows, where the client library uses its native networking; CI runs them on Ubuntu, with its managed networking;
   macOS was not tested. Before `12706a1` the answer itself waited for that clean-up (`docs/security-testing.md`, T-1 and

@@ -6,16 +6,17 @@ using Microsoft.Data.SqlClient;
 namespace MssqlReadOnlyMcp;
 
 /// <summary>
-/// Closes the network connection that Microsoft.Data.SqlClient 7.1.1 leaves open when it breaks a connection under a
+/// Closes the network connection that Microsoft.Data.SqlClient 7.1.2 leaves open when it breaks a connection under a
 /// reader or a command (security finding U-1).
 /// <para>
 /// When a read times out after a cancel (an attention) was sent, or the cancel SqlClient sends itself on a timeout is
 /// not acknowledged in time, SqlClient marks the connection broken and closes it (<c>BreakConnection</c>). The close
 /// ends in <c>TdsParser.Disconnect</c>, which disposes the physical state object, the owner of the socket, only when no
-/// reader or command owns it. A reader that is reading or draining always does, so the socket stays open, out of the
+/// reader or command owns it. In the diagnosed cases the reader still owned it, so the socket stayed open, out of the
 /// pool and no longer reachable from the <see cref="SqlConnection"/>: <see cref="SqlConnection.ClearPool"/> and
 /// <see cref="SqlConnection.Dispose"/> find a closed connection. SQL Server keeps that session, with its open
 /// transaction and its locks, until the garbage collector happens to finalize the socket's handle or the process ends.
+/// By its source, 7.1.2 also breaks a connection this way when a response is malformed (<c>ThrowCorruptedTdsStream</c>).
 /// </para>
 /// <para>
 /// Use: <see cref="Track"/> right after the open; <see cref="FindLeftOpen"/> right before the close, while the
@@ -32,11 +33,11 @@ namespace MssqlReadOnlyMcp;
 /// left when the read that ran the break keeps parsing after <c>Disconnect</c> and breaks the connection a second time
 /// (a timeout in the middle of a row while a reader drains a throttled result): the parser stays <c>Broken</c> and
 /// never becomes <c>Closed</c>. SqlClient's break dooms the connection and then closes the
-/// <see cref="SqlConnection"/>; by the 7.1.1 source, the close hands the internal connection back to the pool, which
+/// <see cref="SqlConnection"/>; by the 7.1.2 source, the close hands the internal connection back to the pool, which
 /// clears its owner and, as it is doomed, destroys it instead of pooling it. That holds for a connection without a
 /// System.Transactions enlistment (an enlisted transaction root can be kept until the transaction ends), which this
-/// server never uses. Measured: in a diagnostic retest of 25 timed-out calls on a throttled link (SQL Server 2022),
-/// the parser was <c>Broken</c> in 2, and in both the connection was doomed and its owner read none.</item>
+/// server never uses. Measured with 7.1.1: in a diagnostic retest of 25 timed-out calls on a throttled link (SQL
+/// Server 2022), the parser was <c>Broken</c> in 2, and in both the connection was doomed and its owner read none.</item>
 /// </list>
 /// <para>
 /// A parser is never connected again (SqlClient creates a new one per login), so a connection found in either state
@@ -56,7 +57,7 @@ namespace MssqlReadOnlyMcp;
 /// pending on it). The diagnosis of U-1 saw no close without a doom.
 /// </para>
 /// <para>
-/// SqlClient has no public API for this: the members are internals of 7.1.1 (<see cref="ReadFromVersion"/>), looked
+/// SqlClient has no public API for this: the members are internals of 7.1.2 (<see cref="ReadFromVersion"/>), looked
 /// up once, the network handle field on every concrete state object type of the loaded SqlClient (native and managed
 /// networking). When one is missing (another SqlClient version), <see cref="Available"/> is false and nothing is done
 /// here; the unit test <c>LeftOpenConnectionsGuardTests</c> then fails, as it does for any other SqlClient version.
@@ -65,8 +66,8 @@ namespace MssqlReadOnlyMcp;
 /// </summary>
 internal static class LeftOpenConnections
 {
-    /// <summary>The Microsoft.Data.SqlClient version whose internals this class was written against.</summary>
-    internal const string ReadFromVersion = "7.1.1";
+    /// <summary>The Microsoft.Data.SqlClient version whose internals were last read for this class.</summary>
+    internal const string ReadFromVersion = "7.1.2";
 
     private const BindingFlags Internal = BindingFlags.Instance | BindingFlags.NonPublic | BindingFlags.Public;
 
